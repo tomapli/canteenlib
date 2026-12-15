@@ -70,7 +70,7 @@ class Canteen {
       'frit.n' /*fritované nudle*/,
     ];
     List<String> salatoveBary = ['salát', 'kompot'];
-    List<String> piticka = [
+    List<String> piticka = [ // Piticka je tak peak nazev. ~SmallWaterBucket
       'nápoj',
       'napoj',
       'čaj',
@@ -88,6 +88,8 @@ class Canteen {
       'džus',
       'dzus',
       'kakao',
+      'šťáva',
+      'stava',
     ];
     List<String> ostatniVeci = [
       'ovoce',

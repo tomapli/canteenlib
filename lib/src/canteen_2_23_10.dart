@@ -24,6 +24,7 @@ SOFTWARE.
 
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' as parser;
+import 'package:html/dom.dart';
 import 'package:canteenlib/canteenlib.dart';
 
 /// Reprezentuje kantýnu verze 2.23.10
@@ -56,18 +57,32 @@ class Canteen2v23v10 extends Canteen {
       prihlasen = false;
       return Future.error(CanteenLibExceptions.jePotrebaSePrihlasit);
     }
+    final document = parser.parse(r);
     var kreditMatch = double.tryParse(
-        RegExp(r' +<span id="Kredit" .+?>(.+?)(?=&)').firstMatch(r)!.group(1)!.replaceAll(",", ".").replaceAll(RegExp(r"[^\w.-]"), ""));
-    var jmenoMatch = RegExp(r'(?<=jméno: <b>).+?(?=<\/b)').firstMatch(r);
-    var prijmeniMatch = RegExp(r'(?<=příjmení: <b>).+?(?=<\/b)').firstMatch(r);
+        document.getElementById('creditMeta')!.attributes['data-credit']!
+        );
+
+    var uzivatelskeJmenoText = document
+        .querySelector('[title="Možnosti nastavení systému"]')
+        ?.nextElementSibling
+        ?.attributes['title'];
+
+    var uzivatelskeJmenoMatch = RegExp(r':\s*(.+)$')
+        .firstMatch(uzivatelskeJmenoText!)
+        ?.group(1)
+        ?.trim();
+
+    var jmenoMatch = document.querySelector('[id="top:status:firstName"]')?.text.trim();
+    var prijmeniMatch = document.querySelector('[id="top:status:lastName"]')?.text.trim();
     var kategorieMatch = RegExp(r'(?<=kategorie: <b>).+?(?=<\/b)').firstMatch(r);
     var ucetMatch =
         RegExp(r'účet pro platby do jídelny:\s*<b>(\d+/\d+)</b>').firstMatch(r)?.group(1)?.replaceAll(RegExp(r'<\/?b>'), ''); //odstranit html tag <b>
     var varMatch = RegExp(r'(?<=variabilní symbol: <b>).+?(?=<\/b)').firstMatch(r);
     var specMatch = RegExp(r'(?<=specifický symbol: <b>).+?(?=<\/b)').firstMatch(r);
 
-    var jmeno = jmenoMatch?.group(0) ?? "";
-    var prijmeni = prijmeniMatch?.group(0) ?? "";
+    var uzivatelskeJmeno = uzivatelskeJmenoMatch ?? "";
+    var jmeno = jmenoMatch ?? "";
+    var prijmeni = prijmeniMatch ?? "";
     var kategorie = kategorieMatch?.group(0) ?? "";
     var ucet = ucetMatch ?? "";
     var varSymbol = varMatch?.group(0) ?? "";
@@ -75,7 +90,7 @@ class Canteen2v23v10 extends Canteen {
     var kredit = kreditMatch ?? 0.0;
 
     return Uzivatel(
-        jmeno: jmeno, prijmeni: prijmeni, kategorie: kategorie, ucetProPlatby: ucet, varSymbol: varSymbol, specSymbol: specSymbol, kredit: kredit);
+        uzivatelskeJmeno: uzivatelskeJmeno, jmeno: jmeno, prijmeni: prijmeni, kategorie: kategorie, ucetProPlatby: ucet, varSymbol: varSymbol, specSymbol: specSymbol, kredit: kredit);
   }
 
   Future<void> _getFirstSession() async {
@@ -271,7 +286,12 @@ class Canteen2v23v10 extends Canteen {
 
     var jidelnicek = document.querySelectorAll('.jidelnicekItem');
 
-    String date = RegExp(r'(?<=day-).+?(?=")').firstMatch(jidelnicek[0].attributes['aria-labelledby'].toString()).toString();
+    if (jidelnicek.isEmpty)
+    {
+      return Jidelnicek(den, []);
+    }
+
+    String date = RegExp(r'(?<=day-).+').firstMatch(jidelnicek[0].attributes['aria-labelledby']!)!.group(0).toString();
 
     var obedDen = DateTime.parse(date);
     
@@ -287,19 +307,19 @@ class Canteen2v23v10 extends Canteen {
       //var o = 
 
       //var objednano = o.contains("objednáno");
-      var jidWrapLeft = obed.children[0].children[0]; //jidWrapLeft item, possibly the same thing as o?
+      var jidWrapLeft = obed.querySelector('.jidelnicekItemWrapper')!.querySelector('.jidWrapLeft'); //jidWrapLeft item, possibly the same thing as o?
 
-      var orderFoodCheckBox = jidWrapLeft.children[0];
+      var orderFoodCheckBox = jidWrapLeft!.querySelector('.order-checkbox');
 
-      var objednano = orderFoodCheckBox.attributes['aria-checked']=="true";
+      var objednano = orderFoodCheckBox!.attributes['aria-checked']=="true";
 
       var lzeObjednat = orderFoodCheckBox.attributes['aria-disabled']=="false";
 
-      final String id = RegExp(r"(?<=getElementById\(').+(?='\))").firstMatch(orderFoodCheckBox.attributes['onclick'] ?? '')!.group(0).toString();
+      //final String id = RegExp(r"(?<=getElementById\(').+(?='\))").firstMatch(orderFoodCheckBox.attributes['onclick'] ?? '')!.group(0).toString();
 
-      var orderButton = document.getElementById(id);
+      var orderButton = jidWrapLeft.querySelector('.maxbutton')!;
 
-      var cena = double.parse(orderButton!.attributes['data-price']!);
+      var cena = double.parse(orderButton.attributes['data-price']!);
 
       /*var jidlaProDen = RegExp(r'<div class="jidWrapCenter.+?>(.+?)(?=<\/div>)', dotAll: true)
           .firstMatch(o)!
@@ -311,39 +331,78 @@ class Canteen2v23v10 extends Canteen {
 
       var jidWrapCenter = obed.querySelector('.jidWrapCenter');
 
-      var alergenyList = jidWrapCenter!.querySelectorAll('alg textGrey');
+      var alergenyList = jidWrapCenter!.querySelectorAll('.alg.textGrey');
 
 
       var alergeny = alergenyList.map<Alergen>((e) {
-        final title = e.attributes['title'];
+        final title = e.attributes['title']!;
 
-        var jmeno = RegExp(r'<b>(.+?)<\/b>').firstMatch(title).group(1);
-        var popis = RegExp(r'<\/b> - (.+)').firstMatch(title).group(1);
+        var jmeno = RegExp(r'<b>(.+?)<\/b>').firstMatch(title)!.group(1)!;
+        var popis = RegExp(r'<\/b> - (.+)').firstMatch(title)!.group(1)!;
         var kod = int.parse(e.children[0].text.trim().toString());
         return Alergen(nazev: jmeno, kod: kod, popis: popis);
       }).toList();
 
-      var vydejna = RegExp(r'(?<=<span class="smallBoldTitle button-link-align">).+?(?=<)').firstMatch(o)!.group(0).toString();
+      var vydejna = orderButton.querySelector('.smallBoldTitle')!.text;
 
       String? orderUrl;
       String? burzaUrl;
+
+      var orderRequestText = orderButton.attributes['onclick']!;
+
       if (lzeObjednat) {
         // pokud lze objednat, nastavíme adresu pro objednání
-        var match = RegExp(r"(?<=ajaxOrder\(this, ').+?(?=')").firstMatch(o);
+        var match = RegExp(r"(?<=ajaxOrder\(this, ').+?(?=')").firstMatch(orderRequestText);
         if (match != null) {
           orderUrl = match.group(0)!.replaceAll("amp;", "");
         }
       } else {
         // jinak nastavíme URL pro burzu
-        var match = RegExp(r"""db\/dbProcessOrder\.jsp.+?type=((plusburza)|(minusburza)|(multiburza)).+?(?=')""").firstMatch(o);
+        var match = RegExp(r"""db\/dbProcessOrder\.jsp.+?type=((plusburza)|(minusburza)|(multiburza)).+?(?=')""").firstMatch(orderRequestText);
         if (match != null) {
           burzaUrl = match.group(0)!.replaceAll("amp;", "");
         }
       }
-      var jidloJmeno = RegExp(r'(.+?)(?=<sub>)').firstMatch(jidlaProDen)!.group(1).toString();
+      final separator = jidWrapCenter.querySelector('.soup-sep');
+
+      final String jidloJmeno;
+
+      if (separator != null)
+      {
+        final nodes = separator.parent!.nodes;
+        final index = nodes.indexOf(separator);
+
+        final polevka = nodes
+            .take(index)
+            .whereType<Text>()
+            .map((e) => e.text)
+            .join()
+            .trim();
+
+        final hlavniJidlo= nodes
+            .skip(index + 1)
+            .whereType<Text>()
+            .map((e) => e.text)
+            .join()
+            .trim();
+
+        jidloJmeno = '$polevka${separator.text}$hlavniJidlo';
+      }
+      else
+      {
+        jidloJmeno = jidWrapCenter.nodes
+        .whereType<Text>()
+        .map((e) => e.text)
+        .join()
+        .trim();
+      }
+
+      var hlavni = jidloJmeno.trim();
+
       jidla.add(
         Jidlo(
-            nazev: jidloJmeno.replaceAll(r' (?=[^a-zA-ZěščřžýáíéĚŠČŘŽÝÁÍÉŤŇťň])', ''),
+            nazev: hlavni,
+            kategorizovano: parseJidlo(hlavni),
             objednano: objednano,
             varianta: vydejna,
             lzeObjednat: lzeObjednat,
