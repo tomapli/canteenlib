@@ -17,5 +17,6 @@ Kantýny, které v adrese obsahují i číslo portu, dokážou být často probl
 |       SPŠ a G Na Třebešíně        | iCanteen 2.18.03 | ✅      | <https://jidelna.trebesin.cz>         |
 |       ZŠ Ostrava, Matiční 5       | iCanteen 2.18.19 | ✅      | <http://obedy.zs-mat5.cz>             |
 |          ČZU v Humpolci           | iCanteen 2.16.15 | ✅      | <https://jidelna.cza-hu.cz/>          |
+|       Gymnázium Postupická        | iCanteen 2.23.11 | ❓      | <https://strav.nasejidelna.cz/0254>   |
 
 Pokud chcete přispět s testem, otestujte tuto knihovnu na instanci iCanteen, kde, nejlépe legálně, máte přístup, a nahlašte své poznatky do [github issues](https://github.com/App-Elevate/AUT.canteenlib/issues/new?assignees=tpkowastaken&labels=kompatibilita&projects=&template=hl--en--kompatibility.md&title=Kompatibilita%3A+) (i pokud fungují prosím)
