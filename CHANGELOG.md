@@ -1,3 +1,8 @@
+## 4.3.2
+
+- Vydání změn z verze 4.3.0 na pub.dev (verze 4.3.0 a 4.3.1 se kvůli CI nepodařilo publikovat)
+- CI: vypnuty testy s neplatnými přihlašovacími údaji
+
 ## 4.3.0
 
 - Přidána podpora pro iCanteen 2.23.10 (díky @SmallWaterBucket)
