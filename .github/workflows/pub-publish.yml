@@ -58,14 +58,15 @@ jobs:
       #  run: dart test
 
       # Testing pro obedy.zs-mat5.cz
-      - name: Credentials pro obedy.zs-mat5.cz
-        run: |
-          echo "URL= 'obedy.zs-mat5.cz'" > .env
-          echo "USER= '${{ secrets.USER2 }}'" >> .env
-          echo "PASS= '${{ secrets.PASS2 }}'" >> .env
+      # REASON: credentials are no longer valid
+      #- name: Credentials pro obedy.zs-mat5.cz
+      #  run: |
+      #    echo "URL= 'obedy.zs-mat5.cz'" > .env
+      #    echo "USER= '${{ secrets.USER2 }}'" >> .env
+      #    echo "PASS= '${{ secrets.PASS2 }}'" >> .env
 
-      - name: Test pro obedy.zs-mat5.cz
-        run: dart test
+      #- name: Test pro obedy.zs-mat5.cz
+      #  run: dart test
 
       # Testing pro obedy.ss-stavebnikolin.cz
       # REASON: updated to a newer version (iCanteen 2.20.13)
