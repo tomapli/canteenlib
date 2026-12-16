@@ -1,3 +1,10 @@
+## 4.3.0
+
+- Přidána podpora pro iCanteen 2.23.10 (díky @SmallWaterBucket)
+- Přidána podpora pro `strav.nasejidelna.cz/0254` (Gymnázium Postupická)
+- Lepší kategorizace pití (`šťáva`)
+- Známé omezení: u verze 2.23.10 zatím nefunguje načítání `ucetProPlatby` a `varSymbol`
+
 ## 4.2.0
 
 - Knihovna nyní používá [freezed](https://pub.dev/packages/freezed) pro generování `toJson` a `fromJson` metod
